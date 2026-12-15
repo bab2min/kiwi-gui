@@ -16,6 +16,11 @@ namespace KiwiGui
     public partial class BatchDlg : Window
     {
         public KiwiCS.Kiwi instKiwi;
+        public KiwiCS.Match match = KiwiCS.Match.All | KiwiCS.Match.OovChrModel;
+        public KiwiCS.Dialect allowedDialects = KiwiCS.Dialect.Standard;
+        public KiwiCS.PreparedTypoTransformer typoTransformer;
+        public float typoThreshold = 2.5f;
+        public int spaceTolerance;
         private BackgroundWorker worker = new BackgroundWorker();
         bool separateResult = false;
         protected enum AnalyzeMode
@@ -85,6 +90,7 @@ namespace KiwiGui
         private void analyzeWriteResult(string input, WorkerArgs args, StreamWriter taggedOutput, StreamWriter origOutput = null)
         {
             instKiwi.IntegrateAllomorph = args.integrateAllomorph;
+            instKiwi.SpaceTolerance = spaceTolerance;
 
             if (args.mode == AnalyzeMode.Line)
             {
@@ -93,7 +99,7 @@ namespace KiwiGui
                     var trimmed = line.Trim();
                     if (trimmed.Length == 0) continue;
 
-                    var res = instKiwi.Analyze(trimmed, args.topN, KiwiCS.Match.All);
+                    var res = instKiwi.Analyze(trimmed, args.topN, match, allowedDialects, 3, typoTransformer, typoThreshold);
                     origOutput.WriteLine(trimmed);
                     for (int i = 0; i < res.Length; i++)
                     {
@@ -103,7 +109,7 @@ namespace KiwiGui
             }
             else if (args.mode == AnalyzeMode.Whole)
             {
-                var res = instKiwi.Analyze(input, args.topN, KiwiCS.Match.All);
+                var res = instKiwi.Analyze(input, args.topN, match, allowedDialects, 3, typoTransformer, typoThreshold);
                 
                 origOutput.WriteLine(input.Trim());
                 for (int i = 0; i < res.Length; i++)
@@ -113,7 +119,7 @@ namespace KiwiGui
             }
             else
             {
-                var r = instKiwi.Analyze(input, 1, KiwiCS.Match.All)[0];
+                var r = instKiwi.Analyze(input, 1, match, allowedDialects, 3, typoTransformer, typoThreshold)[0];
                 int wp = 0, sp = 0, cp = 0;
                 List<KiwiCS.Token> s = new List<KiwiCS.Token>();
 

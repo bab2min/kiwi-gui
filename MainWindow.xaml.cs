@@ -221,6 +221,11 @@ namespace KiwiGui
             BatchDlg dlg = new BatchDlg();
             dlg.Owner = this;
             dlg.instKiwi = instKiwi;
+            dlg.match = GetMatchOptions();
+            dlg.allowedDialects = enabledDialects;
+            dlg.typoTransformer = typoTransformer;
+            dlg.typoThreshold = TypoThresholdBox.Text.Length > 0 ? float.Parse(TypoThresholdBox.Text) : 2.5f;
+            dlg.spaceTolerance = SpaceToleranceCmb.SelectedIndex;
             dlg.ShowDialog();
         }
 
@@ -314,6 +319,17 @@ namespace KiwiGui
             int topN = TopNCmb.SelectedIndex + 1;
             instKiwi.IntegrateAllomorph = IntegratedAllomorph.IsChecked.Value;
 
+            bool hasContent = false;
+            foreach (var r in AnalyzeText(InputTxt.Text, TypeCmb.SelectedIndex, GetMatchOptions(), enabledDialects, topN))
+            {
+                hasContent = true;
+                resultData.Add(r);
+            }
+            MenuSave.IsEnabled = hasContent;
+        }
+
+        private KiwiCS.Match GetMatchOptions()
+        {
             KiwiCS.Match match = 0;
             if (NormalizeCoda.IsChecked.Value) match |= KiwiCS.Match.NormalizeCoda;
             if (ZCoda.IsChecked.Value) match |= KiwiCS.Match.ZCoda;
@@ -335,14 +351,7 @@ namespace KiwiGui
             if (OOVCmb.SelectedIndex == 0) match |= KiwiCS.Match.OovRuleOnly;
             else if (OOVCmb.SelectedIndex == 1) match |= KiwiCS.Match.OovChrModel;
             else if (OOVCmb.SelectedIndex == 2) match |= KiwiCS.Match.OovChrFreqModel;
-
-            bool hasContent = false;
-            foreach (var r in AnalyzeText(InputTxt.Text, TypeCmb.SelectedIndex, match, enabledDialects, topN))
-            {
-                hasContent = true;
-                resultData.Add(r);
-            }
-            MenuSave.IsEnabled = hasContent;
+            return match;
         }
         private void AnalyzeBtn_Click(object sender, RoutedEventArgs e)
         {
