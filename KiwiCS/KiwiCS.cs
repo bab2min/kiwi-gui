@@ -228,6 +228,8 @@ namespace KiwiCS
             public uint maxUnkFormSize; /* 미등재 형태의 최대 크기 */
             public uint maxUnkFormSizeFollowedByJClass; /* (조사가 뒤따르는 경우) 미등재 형태의 최대 크기 */
             public uint spaceTolerance; /* 공백 허용치 */
+            public float oovCutOffThreshold; /* 미등재 형태 후보 중 이 값보다 더 크게 차이가 나는 후보들은 제거합니다 */
+            public float oovTotalSmoothness; /* OovTotalConsistency에서 사용하는 평활화 값 */
         }
 
         [DllImport("kernel32.dll")]
@@ -1089,7 +1091,7 @@ namespace KiwiCS
             return Marshal.PtrToStringAnsi(KiwiCAPI.kiwi_version());
         }
 
-        public Result[] Analyze(string text, int topN = 1, Match matchOptions = Match.All, Dialect allowedDialects = Dialect.Standard, float dialectCost = 3.0f, PreparedTypoTransformer typoTransformer = null, float typoThreshold = 2.5f)
+        public Result[] Analyze(string text, int topN = 1, Match matchOptions = Match.All | Match.OovChrModel, Dialect allowedDialects = Dialect.Standard, float dialectCost = 3.0f, PreparedTypoTransformer typoTransformer = null, float typoThreshold = 2.5f)
         {
             KiwiCAPI.AnalyzeOption option = new KiwiCAPI.AnalyzeOption
             {
@@ -1111,7 +1113,7 @@ namespace KiwiCS
             }
         }
 
-        public void AnalyzeMulti(Reader reader, Receiver receiver, int topN = 1, Match matchOptions = Match.All, Dialect allowedDialects = Dialect.Standard, float dialectCost = 3.0f, PreparedTypoTransformer typoTransformer = null, float typoThreshold = 2.5f)
+        public void AnalyzeMulti(Reader reader, Receiver receiver, int topN = 1, Match matchOptions = Match.All | Match.OovChrModel, Dialect allowedDialects = Dialect.Standard, float dialectCost = 3.0f, PreparedTypoTransformer typoTransformer = null, float typoThreshold = 2.5f)
         {
             GCHandle handle = GCHandle.Alloc(this);
             this.reader = reader;
